@@ -393,7 +393,9 @@ async function prepararPosAtendimento(
   ag: Agendamento,
 ): Promise<{ cancelar: string } | { texto: string; assunto: string }> {
   if (ag.faltou) return { cancelar: "a cliente faltou" };
-  if (ag.confirmacao_status === "recusado") return { cancelar: "a cliente recusou a marcação" };
+  if (ag.confirmacao_status === "recusado" || ag.confirmacao_status === "cancelado") {
+    return { cancelar: "a cliente respondeu que não vinha" };
+  }
   const tipo = String(linha.tipo);
   const modelo = await buscarModelo(linha.usuario_id, tipo);
   if (!modelo || !modelo.ativo) return { cancelar: "email desligado pela profissional" };
