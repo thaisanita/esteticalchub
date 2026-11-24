@@ -464,6 +464,14 @@ async function processarCanal(
         continue;
       }
 
+      // Lembretes de 1 dia / 1 hora: não saem se a cliente já respondeu "Não vou".
+      const respondeuNaoVou = ag.confirmacao_status === "cancelado" || ag.confirmacao_status === "recusado";
+      if ((linha.tipo ?? "lembrete") === "lembrete" && respondeuNaoVou) {
+        await finalizar(linha, { status: "cancelado", ultimo_erro: "a cliente respondeu que não vinha" });
+        contagem.cancelados++;
+        continue;
+      }
+
       let texto: string;
       if (TIPOS_POS.has(String(linha.tipo)) && !linha.mensagem?.trim()) {
         const preparado = await prepararPosAtendimento(linha, ag);
