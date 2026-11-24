@@ -35,7 +35,7 @@ set search_path to 'public'
 as $function$
   select
     a.data,
-    a.hora,
+    to_char(a.hora, 'HH24:MI') as hora,  -- coluna é time; sem isto o Postgres recusa
     a.procedimento,
     a.ponto_atendimento as local,
     a.confirmacao_status
