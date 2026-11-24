@@ -77,7 +77,7 @@ as $$
     a.cliente,
     a.procedimento,
     a.data,
-    a.hora,
+    to_char(a.hora, 'HH24:MI') as hora,  -- coluna é time; a página espera "14:30"
     a.ponto_atendimento,
     a.confirmacao_status as status_confirmacao
   from agendamentos a
