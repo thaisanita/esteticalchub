@@ -4,6 +4,7 @@ import { Euro } from 'lucide-react';
 import { Toaster } from 'sonner';
 import { supabase } from './supabase';
 import { FUNCIONALIDADES_PRO_ATIVAS } from './hooks/usePlano';
+import { TRAFEGO_PAGO_ATIVO } from './config/funcionalidades';
 import RegistoPagamentoRapido from './components/RegistoPagamentoRapido';
 import ConfirmDialogHost from './components/ConfirmDialog';
 
@@ -177,7 +178,10 @@ export default function App() {
           <Route path="/clientes" element={<Clientes />} />
           <Route path="/prontuario/:clienteId" element={<Prontuario />} />
           <Route path="/pagamentos" element={<Pagamentos />} />
-          <Route path="/trafego-pago" element={<TrafegoPago />} />
+          <Route
+            path="/trafego-pago"
+            element={TRAFEGO_PAGO_ATIVO ? <TrafegoPago /> : <Navigate to="/dashboard" replace />}
+          />
           <Route path="/kanban" element={<Kanban />} />
           <Route path="/visao-geral" element={<VisaoGeral />} />
           <Route

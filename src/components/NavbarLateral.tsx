@@ -32,6 +32,7 @@ import {
 import { cn } from '@/lib/utils';
 import { textosNavbar, obterIdiomaAtual } from '@/lib/i18n';
 import { FUNCIONALIDADES_PRO_ATIVAS } from '@/hooks/usePlano';
+import { TRAFEGO_PAGO_ATIVO } from '@/config/funcionalidades';
 
 interface SubItem {
   rota: string;
@@ -137,7 +138,7 @@ const NavbarLateral = ({ fixado, onAlternarFixado }: NavbarLateralProps) => {
         { rota: '/custos', texto: textos.custos, Icone: Receipt },
         { rota: '/relatorios', texto: textos.relatorios, Icone: TrendingUp },
         { rota: '/porcentagem', texto: textos.porcentagem, Icone: Wallet },
-        { rota: '/trafego-pago', texto: 'Tráfego pago', Icone: Megaphone },
+        ...(TRAFEGO_PAGO_ATIVO ? [{ rota: '/trafego-pago', texto: 'Tráfego pago', Icone: Megaphone }] : []),
       ],
     },
     { rota: '/clientes', texto: textos.clientes, Icone: Users },
@@ -388,7 +389,7 @@ const NavbarLateral = ({ fixado, onAlternarFixado }: NavbarLateralProps) => {
                   { rota: '/porcentagem', texto: textos.porcentagem, Icone: Wallet },
                   { rota: '/relatorios', texto: textos.relatorios, Icone: TrendingUp },
                   { rota: '/pagamentos', texto: textos.pagamentos, Icone: HandCoins },
-                  { rota: '/trafego-pago', texto: 'Tráfego pago', Icone: Megaphone },
+                  ...(TRAFEGO_PAGO_ATIVO ? [{ rota: '/trafego-pago', texto: 'Tráfego pago', Icone: Megaphone }] : []),
                   { rota: '/kanban', texto: textos.kanban, Icone: LayoutDashboard },
                   { rota: '/agendas', texto: 'Minhas agendas', Icone: Layers },
                   ...(FUNCIONALIDADES_PRO_ATIVAS ? [{ rota: '/planos', texto: textos.planos, Icone: Crown }] : []),

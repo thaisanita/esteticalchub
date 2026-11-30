@@ -30,6 +30,7 @@ import PaginaPublicaConfig from '@/components/PaginaPublicaConfig';
 import MensagensAutomaticas from '@/components/MensagensAutomaticas';
 import EmailsAutomaticos from '@/components/EmailsAutomaticos';
 import TrafegoPagoConfig from '@/components/TrafegoPagoConfig';
+import { TRAFEGO_PAGO_ATIVO } from '@/config/funcionalidades';
 import DadosEConta from '@/components/DadosEConta';
 import { LEMBRETES_WHATSAPP_ATIVOS } from '@/hooks/usePlano';
 
@@ -180,22 +181,24 @@ export default function Config() {
         <PaginaPublicaConfig />
       </div>
 
-      {/* Tráfego pago (contas de Meta Ads ligadas) */}
-      <div className="mb-3 rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 mt-0.5">
-            <Megaphone size={18} className="text-primary" />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-foreground">Tráfego Pago</div>
-            <div className="mt-0.5 text-xs text-muted-foreground">
-              Liga a tua conta de anúncios da Meta para veres o gasto e os resultados por campanha.
+      {/* Tráfego pago (contas de Meta Ads ligadas) — escondido enquanto TRAFEGO_PAGO_ATIVO = false */}
+      {TRAFEGO_PAGO_ATIVO && (
+        <div className="mb-3 rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 mt-0.5">
+              <Megaphone size={18} className="text-primary" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-foreground">Tráfego Pago</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                Liga a tua conta de anúncios da Meta para veres o gasto e os resultados por campanha.
+              </div>
             </div>
           </div>
-        </div>
 
-        <TrafegoPagoConfig />
-      </div>
+          <TrafegoPagoConfig />
+        </div>
+      )}
 
       {/* Idioma */}
       <div className="mb-3 flex items-center justify-between rounded-2xl border border-border bg-card p-5 transition-shadow hover:shadow-lg hover:shadow-black/10">
