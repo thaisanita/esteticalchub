@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return resposta({ erro: "Método não permitido." }, 405);
 
+  let uidPedido: string | null = null; // para os logs, se algo rebentar a meio
   try {
     // 1. Quem está a pedir? O token da própria pessoa é confirmado no Auth.
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -94,6 +95,7 @@ Deno.serve(async (req) => {
     if (erroUser || !user) return resposta({ erro: "Não autenticado." }, 401);
 
     const uid = user.id;
+    uidPedido = uid;
     const falhas: string[] = [];
 
     // 2. Sessão de WhatsApp guardada no robô (se estiver ligado)
@@ -133,17 +135,27 @@ Deno.serve(async (req) => {
       falhas.push(`fechamentos: ${erroFechamentos.message}`);
     }
 
-    await admin.from("profiles").delete().eq("id", uid);
+    const { error: erroPerfil } = await admin.from("profiles").delete().eq("id", uid);
+    if (erroPerfil) falhas.push(`profiles: ${erroPerfil.message}`);
 
     // 5. A conta de acesso — tenta SEMPRE, mesmo que algo acima tenha falhado
     // (deixar a conta viva sem dados era pior do que tentar apagá-la).
     const { error: erroDelete } = await admin.auth.admin.deleteUser(uid);
     if (erroDelete) {
+      // Nos logs da Edge Function, para limpar à mão.
+      console.error(`[eliminar-conta] conta ${uid}: NÃO apagou a conta de acesso (${erroDelete.message}). Falhas: ${falhas.join(" | ") || "nenhuma"}`);
       return resposta({ erro: `Não foi possível apagar a conta de acesso: ${erroDelete.message}`, falhas }, 500);
+    }
+
+    if (falhas.length) {
+      // A conta foi apagada, mas ficou algo por apagar: fica nos logs para limpar à mão.
+      console.error(`[eliminar-conta] conta ${uid}: conta apagada, mas falhou: ${falhas.join(" | ")}`);
     }
 
     return resposta({ ok: true, avisos: falhas });
   } catch (e) {
-    return resposta({ erro: `Erro inesperado: ${e instanceof Error ? e.message : String(e)}` }, 500);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error(`[eliminar-conta] conta ${uidPedido ?? "desconhecida"}: erro inesperado: ${msg}`);
+    return resposta({ erro: `Erro inesperado: ${msg}` }, 500);
   }
 });
