@@ -1,5 +1,18 @@
 # Mensagens automáticas para clientes — Fase 1 (email)
 
+> **Estado atual (dezembro 2026) — ler antes de seguir este guia.**
+> - O código está em `supabase/functions/processar-fila/`, mas no Supabase a
+>   função está publicada com o nome **`super-action`** (é esse o endereço que
+>   o cron chama). **Não publicar com o nome `processar-fila`**: a função
+>   antiga com esse nome não tem uso (não a chamam nem o cron nem o site) e é
+>   para apagar; voltar a criá-la só confunde.
+> - Para publicar, colar o código de `supabase/functions/processar-fila/index.ts`
+>   na função `super-action` (Dashboard → Edge Functions → super-action → Code),
+>   com "Verify JWT" desligado.
+> - O segredo do cron já não é a variável `CRON_SECRET`: está no cofre da base
+>   de dados (`cron_secret`) — ver `supabase_migration_cron_secret_cofre.sql`.
+> - Os passos 3 a 5 abaixo ficam como registo da instalação original.
+
 Quando a profissional cria um agendamento em **Novo Agendamento** e deixa os
 lembretes ligados, o site grava uma ou duas linhas em `fila_notificacoes`
 (1 dia antes e/ou 1 hora antes), já com o texto pronto.
@@ -10,7 +23,7 @@ poucos em poucos minutos, lê a fila e envia os lembretes de **email** pelo
 fila para a Fase 2.
 
 ```
-Novo Agendamento ──grava──▶ fila_notificacoes ──lê──▶ Edge Function processar-fila ──▶ Resend ──▶ email da cliente
+Novo Agendamento ──grava──▶ fila_notificacoes ──lê──▶ Edge Function super-action ──▶ Resend ──▶ email da cliente
                                     ▲                          │
                                 pg_cron (a cada 5 min) ────────┘
 ```
@@ -49,7 +62,8 @@ supabase secrets set \
   APP_URL=https://esteticalchub.pt
 
 # a função é chamada pelo cron (não por utilizadores), por isso sem verificação de JWT
-supabase functions deploy processar-fila --no-verify-jwt
+# NÃO usar: publicaria uma função nova chamada "processar-fila". Ver o aviso no topo (publicar em super-action).
+# supabase functions deploy processar-fila --no-verify-jwt
 ```
 
 > `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` são injetados automaticamente no
@@ -70,7 +84,7 @@ select cron.schedule(
   '*/5 * * * *',
   $$
   select net.http_post(
-    url     := 'https://<PROJECT_REF>.supabase.co/functions/v1/processar-fila',
+    url     := 'https://<PROJECT_REF>.supabase.co/functions/v1/super-action',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-cron-secret', '<CRON_SECRET_DO_PASSO_3>'
@@ -86,7 +100,7 @@ Para remover: `select cron.unschedule('processar-fila-notificacoes');`
 ## 5. Testar
 
 ```bash
-curl -X POST 'https://<PROJECT_REF>.supabase.co/functions/v1/processar-fila' \
+curl -X POST 'https://<PROJECT_REF>.supabase.co/functions/v1/super-action' \
   -H 'x-cron-secret: <CRON_SECRET>'
 # -> {"total":N,"enviados":N,"cancelados":0,"erros":0}
 ```
