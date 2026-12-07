@@ -574,7 +574,7 @@ Deno.serve(async (req) => {
   const resultado: Record<string, unknown> = {};
 
   resultado.email = await processarCanal("email", async (linha, ag, cli, texto) => {
-    const email = (linha.destino || ag.email_cliente || cli.email || "").toString().trim();
+    const email = (ag.email_cliente || cli.email || "").toString().trim();
     if (!email || !email.includes("@")) {
       await finalizar(linha, { status: "cancelado", ultimo_erro: "sem email válido" });
       return "cancelado";
@@ -601,7 +601,7 @@ Deno.serve(async (req) => {
 
   if (WHATSAPP_BOT_URL && BOT_SECRET) {
     resultado.whatsapp = await processarCanal("whatsapp", async (linha, ag, cli, texto) => {
-      const telefone = (linha.destino || ag.telefone_cliente || cli.telefone || "").toString();
+      const telefone = (ag.telefone_cliente || cli.telefone || "").toString();
       const numeroLimpo = telefone.replace(/\D/g, "");
       if (!numeroLimpo) {
         await finalizar(linha, { status: "cancelado", ultimo_erro: "sem telefone válido" });
